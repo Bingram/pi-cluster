@@ -1,0 +1,64 @@
+---
+- name: Configure Pihole.
+  hosts: control_plane
+  gather_facts: false
+  become: true
+
+  vars_files:
+    - ../../config.yml
+
+  environment:
+    # The location of the kubeconfig file on the master.
+    K8S_AUTH_KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+    PATH: "~/go/bin:{{ ansible_env.PATH }}"
+
+  tasks:
+    - name: Create pihole namespace.
+      k8s:
+        name: pihole
+        api_version: v1
+        kind: Namespace
+        state: present
+
+    - name: Define storage space for Pihole
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          kind: PersistentVolumeClaim
+          apiVersion: v1
+          metadata:
+            name: pihole
+            namespace: default
+          spec:
+            storageClassName: nfs-client
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 100Mi
+
+    - name: Add pihole chart repo.
+      kubernetes.core.helm_repository:
+        name: pihole-mojo2600
+        repo_url: "https://mojo2600.github.io/pihole-kubernetes/"
+
+    - name: Copy values YAML
+      ansible.builtin.copy:
+        src: ../../values/pihole.values.yml
+        dest: /home/brianingram/pihole.values.yml
+
+    - name: Deploy Pihole Helm chart.
+      kubernetes.core.helm:
+        name: pihole
+        chart_ref: pihole-mojo2600/pihole
+        release_namespace: default
+        state: present
+        values_files:
+          - '/home/brianingram/pihole.values.yml'
+
+    # - name: Apply pihole manifest.
+    #   k8s:
+    #     definition: "{{lookup('template', '../../templates/' + item )}}"
+    #     state: present
+    #   loop:
+    #     - pihole.yml

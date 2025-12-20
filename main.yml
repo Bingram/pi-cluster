@@ -5,7 +5,7 @@
   become: true
 
   handlers:
-    - name: reboot-pi
+    - name: Reboot-pi
       ansible.builtin.reboot:
 
   vars_files:
@@ -52,7 +52,7 @@
   become: true
 
   handlers:
-    - name: restart nfs
+    - name: Restart nfs
       ansible.builtin.service:
         name: nfs-server
         state: restarted
@@ -76,6 +76,8 @@
   tasks:
     - name: Install K3s on control plane (takes a while).
       ansible.builtin.shell: >-
+        K3S_KUBECONFIG_MODE="644"
+        INSTALL_K3S_EXEC="--disable traefik"
         ~/k3s_install.sh >> ~/k3s_install_log.txt
       args:
         chdir: "~"
@@ -123,7 +125,7 @@
       ansible.builtin.shell: >-
         K3S_URL="https://{{ groups['control_plane'][0] }}:6443"
         K3S_TOKEN="{{ hostvars[groups['control_plane'][0]]['node_token'] }}"
-        ~/k3s_install.sh >> ~/k3s_install_log.txt
+        ~/k3s_install.sh >> ~/k3s_install_log.txt        
       args:
         chdir: "~"
         creates: /var/lib/rancher/k3s/agent/kubelet.kubeconfig
@@ -140,6 +142,10 @@
   import_playbook: tasks/kubernetes/prometheus.yml
   tags: ['prometheus']
 
-- name: Set up Drupal.
-  import_playbook: tasks/kubernetes/drupal.yml
-  tags: ['drupal']
+# - name: Set up Drupal.
+#   import_playbook: tasks/kubernetes/drupal.yml
+#   tags: ['drupal']
+
+- name: Set up pihole
+  import_playbook: tasks/kubernetes/pihole.yml
+  tags: ['pihole']

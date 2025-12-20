@@ -20,6 +20,10 @@ data:
     $settings['hash_salt'] = '{{ drupal_hash_salt }}';
     $settings['trusted_host_patterns'] = ['{{ drupal_trusted_host_patterns }}'];
     $settings['config_sync_directory'] = '{{ drupal_config_sync_directory }}';
+    $config['system.logging']['error_level'] = 'verbose';
+    error_reporting(E_ALL);
+    ini_set('display_errors', TRUE);
+    ini_set('display_startup_errors', TRUE);
     {{ drupal_extra_settings_php }}
 
 ---
