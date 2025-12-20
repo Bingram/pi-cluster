@@ -1,4 +1,22 @@
 ---
+- name: Get NVME UUID
+  ansible.builtin.command: blkid -s UUID -o value /dev/nvme0n1
+  register: blkid_out
+  
+- name: Ensure NVME is in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: "^UUID={{ blkid_out.stdout }}"
+    line: "UUID={{ blkid_out.stdout }}   /storage    ext4   discard,defaults   0  0"
+
+- name: Ensure Storage  directory exists.
+  ansible.builtin.file:
+    dest: "/storage"
+    owner: root
+    group: "{{ ansible_user }}"
+    state: directory
+    mode: 0777
+
 - name: Ensure NFS share directory exists.
   ansible.builtin.file:
     dest: "/{{ storage_nfs_dir }}/{{ storage_nfs_share_name }}"
