@@ -1,0 +1,9 @@
+hosts_entries:
+- ip: "192.168.1.50"
+  names: ["rk01.local", "control"]
+- ip: "192.168.1.62"
+  names: ["rpi02.local", "node1"]
+- ip: "192.168.1.63"
+  names: ["rpi03.local", "node2"]
+- ip: "192.168.1.64"
+  names: ["rpi04.local", "node3"]
